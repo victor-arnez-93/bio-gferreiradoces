@@ -12,6 +12,9 @@
 
   const cima = $('.cima'), rola = () => cima.classList.toggle('on', scrollY > 500); addEventListener('scroll', rola, { passive: true }); rola();
 
+  /* no celular, o botão flutuante espera os botões do topo saírem da tela */
+  const zf = $('.zap'); new IntersectionObserver(l => zf.classList.toggle('espera', l[0].isIntersecting)).observe($('.topo .acoes'));
+
   /* aberto agora, no horário de Tatuí */
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
   const m = +p.hour * 60 + +p.minute, aberto = p.weekday === 'Sun' && m >= 885 && m < 1200;
@@ -59,10 +62,6 @@
       const s = ac.createBufferSource(), b = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = buf; b.type = 'bandpass'; b.frequency.value = 2100 + Math.random() * 1200; b.Q.value = .7; v.gain.value = .5; s.connect(b).connect(v).connect(ac.destination); s.start(t0);
     } catch (e) {}
   };
-  window.somPipoca = () => { if (!som) return; try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
-    const t = ac.currentTime, o = ac.createOscillator(), v = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(520 + Math.random() * 380, t); o.frequency.exponentialRampToValueAtTime(110, t + .06); v.gain.setValueAtTime(.22, t); v.gain.exponentialRampToValueAtTime(.001, t + .08); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + .09);
-  } catch (e) {} };
   let resta = 1; K.aoMudar = r => { resta = r; $('span', outra).textContent = r ? 'Quebrar tudo' : 'Nova casquinha'; };
   outra.onclick = () => resta ? K.tudo() : K.cobrir();
   let ult = [0, 0]; const bate = e => { const p = K.ponto(e); ult = p; K.quebrar(p[0], p[1], 66); };
